@@ -1,0 +1,16 @@
+# 本地私有配置模板
+#
+# 使用方法：
+#   1. 复制本文件为 application-local.yml（同目录）
+#   2. 填入本地数据库信息
+#   3. application-local.yml 已被 .gitignore 排除，不会提交
+#
+# 说明：application.yml 中 spring.profiles.active=local，
+#      启动时会自动加载 application-local.yml 覆盖配置。
+
+spring:
+  datasource:
+    driverClassName: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/数据库名?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: root
+    password: 你的数据库密码
