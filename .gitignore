@@ -1,0 +1,33 @@
+### Java / Maven ###
+target/
+!.mvn/wrapper/maven-wrapper.jar
+*.class
+*.jar
+*.war
+*.log
+
+### 前端 ###
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.npm
+.eslintcache
+
+### IDE ###
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+*.swp
+*.swo
+
+### 系统 ###
+.DS_Store
+Thumbs.db
+desktop.ini
+
+### 本地敏感配置（真实数据库账号密码放这里，不进版本库）###
+src/main/resources/application-local.yml
+src/main/resources/application-local.yaml
+src/main/resources/application-local.properties
