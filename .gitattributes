@@ -1,2 +1,20 @@
-# Auto detect text files and perform LF normalization
+# 统一换行符
 * text=auto
+
+# ---------------------------------------------------------------------
+# 语言统计（GitHub Linguist）
+#
+# 本仓库前端为代码生成器产出的 Vue 模板，体量远大于后端代码。
+# 若不排除，仓库会被识别成 JavaScript 项目，与项目实际重点（Java 后端）不符。
+# 因此把前端模板与构建产物标记为 vendored，不计入语言统计。
+# ---------------------------------------------------------------------
+src/main/resources/admin/**   linguist-vendored
+src/main/resources/front/**   linguist-vendored
+src/main/resources/static/**  linguist-vendored
+
+*.java  linguist-detectable=true
+*.sql   linguist-detectable=true
+
+# 构建产物与依赖
+target/**          export-ignore
+node_modules/**    linguist-vendored
