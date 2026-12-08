@@ -7,10 +7,16 @@
 #
 # 说明：application.yml 中 spring.profiles.active=local，
 #      启动时会自动加载 application-local.yml 覆盖配置。
+#
+# 关于 zeroDateTimeBehavior=convertToNull：
+#   库中部分历史数据的 timestamp 字段是 0000-00-00 00:00:00，
+#   MySQL Connector/J 8.x 默认禁止读取零日期，会直接抛
+#   "Zero date value prohibited" 导致详情类接口 500。
+#   加上该参数后零日期按 NULL 处理，不阻塞查询。
 
 spring:
   datasource:
     driverClassName: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://127.0.0.1:3306/数据库名?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai
+    url: jdbc:mysql://127.0.0.1:3306/数据库名?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&zeroDateTimeBehavior=convertToNull
     username: root
     password: 你的数据库密码
