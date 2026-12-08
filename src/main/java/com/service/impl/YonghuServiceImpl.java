@@ -37,5 +37,12 @@ public class YonghuServiceImpl extends ServiceImpl<YonghuDao, YonghuEntity> impl
         return new PageUtils(page);
     }
 
+    @Override
+    public int addMoney(Integer id, Double delta) {
+        if (id == null || delta == null) {
+            return 0;
+        }
+        return baseMapper.addMoney(id, delta);
+    }
 
 }

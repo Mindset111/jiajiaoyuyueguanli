@@ -163,11 +163,11 @@ public class JiaoshiYuyueController {
         logger.info("sql语句:"+queryWrapper.getSqlSegment());
         JiaoshiYuyueEntity jiaoshiYuyueEntity = jiaoshiYuyueService.selectOne(queryWrapper);
         if(jiaoshiYuyueEntity==null){
-            jiaoshiYuyue.setJiaoshiYuyueYesnoTypes(1);
-            jiaoshiYuyue.setInsertTime(new Date());
-            jiaoshiYuyue.setCreateTime(new Date());
-            jiaoshiYuyueService.insert(jiaoshiYuyue);
-            return R.ok();
+            // 事务边界和唯一索引兜底都在 Service 里，Controller 只负责给用户友好提示
+            if (jiaoshiYuyueService.createYuyue(jiaoshiYuyue)) {
+                return R.ok();
+            }
+            return R.error(511,"预约提交失败，请勿重复提交");
         }else {
             if(jiaoshiYuyueEntity.getJiaoshiYuyueYesnoTypes()==1)
                 return R.error(511,"有相同的待审核的数据");
@@ -382,12 +382,10 @@ public class JiaoshiYuyueController {
         logger.info("sql语句:"+queryWrapper.getSqlSegment());
         JiaoshiYuyueEntity jiaoshiYuyueEntity = jiaoshiYuyueService.selectOne(queryWrapper);
         if(jiaoshiYuyueEntity==null){
-            jiaoshiYuyue.setJiaoshiYuyueYesnoTypes(1);
-            jiaoshiYuyue.setInsertTime(new Date());
-            jiaoshiYuyue.setCreateTime(new Date());
-        jiaoshiYuyueService.insert(jiaoshiYuyue);
-
-            return R.ok();
+            if (jiaoshiYuyueService.createYuyue(jiaoshiYuyue)) {
+                return R.ok();
+            }
+            return R.error(511,"预约提交失败，请勿重复提交");
         }else {
             if(jiaoshiYuyueEntity.getJiaoshiYuyueYesnoTypes()==1)
                 return R.error(511,"有相同的待审核的数据");
@@ -404,40 +402,16 @@ public class JiaoshiYuyueController {
     @RequestMapping("/refund")
     public R refund(Integer id, HttpServletRequest request){
         logger.debug("refund方法:,,Controller:{},,id:{}",this.getClass().getName(),id);
-        String role = String.valueOf(request.getSession().getAttribute("role"));
+        if(id == null)
+            return R.error(511,"预约编号不能为空");
+        Integer userId = (Integer) request.getSession().getAttribute("userId");
+        if(userId == null)
+            return R.error(511,"请先登录");
 
-            JiaoshiYuyueEntity jiaoshiYuyue = jiaoshiYuyueService.selectById(id);//当前表service
-            Integer jiaoshiId = jiaoshiYuyue.getJiaoshiId();
-            if(jiaoshiId == null)
-                return R.error(511,"查不到该教师");
-            JiaoshiEntity jiaoshiEntity = jiaoshiService.selectById(jiaoshiId);
-            if(jiaoshiEntity == null)
-                return R.error(511,"查不到该教师");
-
-            Integer userId = (Integer) request.getSession().getAttribute("userId");
-            YonghuEntity yonghuEntity = yonghuService.selectById(userId);
-            if(yonghuEntity == null)
-                return R.error(511,"用户不能为空");
-            if(yonghuEntity.getNewMoney() == null)
-            return R.error(511,"用户金额不能为空");
-            Double zhekou = 1.0;
-
-                //计算金额
-                Double money = jiaoshiEntity.getJiaoshiMone() * 1  * zhekou;
-                //计算所获得积分
-                Double buyJifen = 0.0;
-                yonghuEntity.setNewMoney(yonghuEntity.getNewMoney() + money); //设置金额
-
-
-
-
-            jiaoshiYuyue.setJiaoshiYuyueYesnoTypes(null);
-            jiaoshiYuyue.setJiaoshiYuyueTypes(102);//设置订单状态为已取消
-            jiaoshiYuyueService.updateAllColumnById(jiaoshiYuyue);//根据id更新
-            yonghuService.updateById(yonghuEntity);//更新用户信息
-            jiaoshiService.updateById(jiaoshiEntity);//更新订单中教师的信息
-
+        // 取消 + 退款在一个事务里，CAS 推进状态保证重复点击只退一次
+        if(jiaoshiYuyueService.cancelYuyue(id, userId))
             return R.ok();
+        return R.error(511,"查不到该预约或关联教师");
     }
 
     /**
@@ -474,17 +448,13 @@ public class JiaoshiYuyueController {
      */
     @RequestMapping("/receiving")
     public R receiving(Integer id , HttpServletRequest request){
-        logger.debug("refund:,,Controller:{},,ids:{}",this.getClass().getName(),id.toString());
-        JiaoshiYuyueEntity  jiaoshiYuyueEntity = jiaoshiYuyueService.selectById(id);
-        JiaoshiEntity jiaoshiEntity = jiaoshiService.selectById(jiaoshiYuyueEntity.getJiaoshiId());
-        if(jiaoshiEntity == null)
-            return R.error(511,"查不到该教师");
-
-        jiaoshiEntity.setNewMoney(jiaoshiEntity.getNewMoney()+jiaoshiEntity.getJiaoshiMone());
-        jiaoshiYuyueEntity.setJiaoshiYuyueTypes(104);//设置订单状态为支付
-        jiaoshiYuyueService.updateById( jiaoshiYuyueEntity);
-        jiaoshiService.updateById(jiaoshiEntity);
-        return R.ok();
+        logger.debug("receiving:,,Controller:{},,id:{}",this.getClass().getName(),id);
+        if(id == null)
+            return R.error(511,"预约编号不能为空");
+        // 状态推进 + 教师余额入账在 Service 的同一个事务里完成，重复提交不会重复加钱
+        if(jiaoshiYuyueService.receiving(id))
+            return R.ok();
+        return R.error(511,"查不到该预约或关联教师");
     }
 
 }

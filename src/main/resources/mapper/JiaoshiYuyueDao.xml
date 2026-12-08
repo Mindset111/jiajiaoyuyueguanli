@@ -195,4 +195,29 @@
         order by a.${params.sort} ${params.order}
     </select>
 
+    <!--
+      状态机推进：已支付（104）
+      关键在 WHERE 里的状态判断，把"判断是否已支付"和"改为已支付"合并成一条原子 SQL。
+      并发两个请求同时点支付时，只有第一个能拿到 affected rows = 1，第二个为 0，
+      从而避免同一个订单被重复加钱。
+    -->
+    <update id="markPaid">
+        UPDATE jiaoshi_yuyue
+        SET jiaoshi_yuyue_types = 104
+        WHERE id = #{id}
+          AND (jiaoshi_yuyue_types IS NULL OR jiaoshi_yuyue_types != 104)
+    </update>
+
+    <!--
+      状态机推进：已取消（102）
+      同理，避免重复点击取消导致重复退款。
+    -->
+    <update id="markCancelled">
+        UPDATE jiaoshi_yuyue
+        SET jiaoshi_yuyue_types = 102,
+            jiaoshi_yuyue_yesno_types = NULL
+        WHERE id = #{id}
+          AND (jiaoshi_yuyue_types IS NULL OR jiaoshi_yuyue_types != 102)
+    </update>
+
 </mapper>

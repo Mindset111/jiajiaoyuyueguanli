@@ -109,7 +109,8 @@ public class JiaoshiController {
     @RequestMapping("/info/{id}")
     public R info(@PathVariable("id") Long id, HttpServletRequest request){
         logger.debug("info方法:,,Controller:{},,id:{}",this.getClass().getName(),id);
-        JiaoshiEntity jiaoshi = jiaoshiService.selectById(id);
+        // 走缓存：教师详情是前端最高频的读取接口，热点数据直接命中 Redis
+        JiaoshiEntity jiaoshi = jiaoshiService.selectByIdCached(id.intValue());
         if(jiaoshi !=null){
             //entity转view
             JiaoshiView view = new JiaoshiView();

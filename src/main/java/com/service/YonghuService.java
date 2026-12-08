@@ -19,4 +19,13 @@ public interface YonghuService extends IService<YonghuEntity> {
     */
      PageUtils queryPage(Map<String, Object> params);
 
+    /**
+     * 用户余额原子增减
+     *
+     * @param id    用户主键
+     * @param delta 变动金额，正数退款/充值、负数扣款
+     * @return 受影响行数
+     */
+     int addMoney(Integer id, Double delta);
+
 }

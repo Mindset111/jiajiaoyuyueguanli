@@ -85,4 +85,15 @@
         order by a.${params.sort} ${params.order}
     </select>
 
+    <!--
+      用户余额原子增减
+      退款/扣款都走这一条 SQL，由数据库完成增量计算，避免并发下的丢失更新。
+      IFNULL 兜底历史数据里 new_money 为 NULL 的情况。
+    -->
+    <update id="addMoney">
+        UPDATE yonghu
+        SET new_money = IFNULL(new_money, 0) + #{delta}
+        WHERE id = #{id}
+    </update>
+
 </mapper>

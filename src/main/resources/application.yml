@@ -10,6 +10,20 @@ spring:
     profiles:
         active: local
 
+    # Redis 缓存：教师详情等热点数据
+    # 连接不上时不会阻塞启动（Lettuce 懒连接），业务侧 CacheService 会降级回源数据库
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      database: 0
+      # 连接超时压到 2 秒：Redis 异常时快速失败，不拖慢接口响应
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: 1000ms
 
     servlet:
       multipart:
